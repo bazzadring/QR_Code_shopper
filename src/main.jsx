@@ -8,12 +8,42 @@ const starterCoffee = {
   id: "colombia-excelso",
   name: "Colombia Excelso EP",
   origin: "Colombia",
+  farms: "Various farms",
+  variety: "Bourbon, Castillo, Caturra, Colombia, Typica",
+  region: "Various regions",
   process: "Washed",
+  harvest: "2022/23",
+  altitude: "1860m",
+  mouthfeel: "Full body",
   tastingNotes: "Caramel, citrus, milk chocolate, nuts and peach",
   productUrl:
     "https://backtoblackcoffee.nl/en/shop/colombia-excelso-ep-washed/",
   active: true,
 };
+
+const emptyForm = {
+  name: "",
+  origin: "",
+  farms: "",
+  variety: "",
+  region: "",
+  process: "",
+  harvest: "",
+  altitude: "",
+  mouthfeel: "",
+  tastingNotes: "",
+  productUrl: "",
+};
+
+const detailFields = [
+  ["Farms", "farms"],
+  ["Variety", "variety"],
+  ["Region", "region"],
+  ["Processing", "process"],
+  ["Harvest", "harvest"],
+  ["Altitude", "altitude"],
+  ["Mouthfeel", "mouthfeel"],
+];
 
 function CoffeeCard({ coffee }) {
   const [qr, setQr] = useState("");
@@ -25,25 +55,48 @@ function CoffeeCard({ coffee }) {
       width: 300,
       margin: 2,
       errorCorrectionLevel: "H",
-    }).then((url) => {
-      if (!cancelled) setQr(url);
-    }).catch(() => setQr(""));
+    })
+      .then((url) => {
+        if (!cancelled) setQr(url);
+      })
+      .catch(() => setQr(""));
 
     return () => {
       cancelled = true;
     };
   }, [coffee.productUrl]);
 
+  const availableDetails = detailFields.filter(
+    ([, key]) => coffee[key]?.trim()
+  );
+
   return (
     <article className="coffee-card">
       <div className="card-brand">BACK TO BLACK COFFEE</div>
-      <div className="card-rule" />
-      <div className="card-origin">{coffee.origin || "SPECIALTY COFFEE"}</div>
+
       <h2>{coffee.name}</h2>
-      {coffee.process && <p className="card-process">{coffee.process}</p>}
-      {coffee.tastingNotes && (
-        <p className="card-notes">{coffee.tastingNotes}</p>
+
+      {coffee.origin && (
+        <div className="card-origin">{coffee.origin}</div>
       )}
+
+      {coffee.tastingNotes && (
+        <div className="card-tasting">
+          <strong>Notes:</strong> {coffee.tastingNotes}
+        </div>
+      )}
+
+      {availableDetails.length > 0 && (
+        <div className="card-details">
+          {availableDetails.map(([label, key]) => (
+            <div className="card-detail" key={key}>
+              <strong>{label}:</strong>
+              <span>{coffee[key]}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="card-qr">
         {qr ? (
           <img src={qr} alt={`QR code for ${coffee.name}`} />
@@ -51,8 +104,8 @@ function CoffeeCard({ coffee }) {
           <span>Preparing QR code…</span>
         )}
       </div>
-      <p className="card-scan">SCAN TO EXPLORE THIS COFFEE</p>
-      <div className="card-rule" />
+
+      <div className="card-scan">SCAN TO EXPLORE THIS COFFEE</div>
       <div className="card-footer">backtoblackcoffee.nl</div>
     </article>
   );
@@ -62,7 +115,15 @@ function App() {
   const [coffees, setCoffees] = useState(() => {
     try {
       const saved = localStorage.getItem("coffee-cards-data");
-      return saved ? JSON.parse(saved) : [starterCoffee];
+      if (!saved) return [starterCoffee];
+
+      const parsed = JSON.parse(saved);
+
+      // Add the new fields to older saved coffee records.
+      return parsed.map((coffee) => ({
+        ...emptyForm,
+        ...coffee,
+      }));
     } catch {
       return [starterCoffee];
     }
@@ -73,15 +134,6 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
-
-  const emptyForm = {
-    name: "",
-    origin: "",
-    process: "",
-    tastingNotes: "",
-    productUrl: "",
-  };
-
   const [form, setForm] = useState(emptyForm);
 
   useEffect(() => {
@@ -93,7 +145,9 @@ function App() {
       coffees.filter(
         (coffee) =>
           coffee.active &&
-          `${coffee.name} ${coffee.origin}`.toLowerCase().includes(search.toLowerCase())
+          `${coffee.name} ${coffee.origin}`
+            .toLowerCase()
+            .includes(search.toLowerCase())
       ),
     [coffees, search]
   );
@@ -106,13 +160,7 @@ function App() {
 
   function startEdit(coffee) {
     setEditingId(coffee.id);
-    setForm({
-      name: coffee.name || "",
-      origin: coffee.origin || "",
-      process: coffee.process || "",
-      tastingNotes: coffee.tastingNotes || "",
-      productUrl: coffee.productUrl || "",
-    });
+    setForm({ ...emptyForm, ...coffee });
     setShowForm(true);
   }
 
@@ -145,13 +193,15 @@ function App() {
         )
       );
     } else {
-      const newCoffee = {
-        ...form,
-        productUrl: cleanUrl,
-        id: crypto.randomUUID(),
-        active: true,
-      };
-      setCoffees((current) => [...current, newCoffee]);
+      setCoffees((current) => [
+        ...current,
+        {
+          ...form,
+          productUrl: cleanUrl,
+          id: crypto.randomUUID(),
+          active: true,
+        },
+      ]);
     }
 
     setShowForm(false);
@@ -181,11 +231,20 @@ function App() {
   );
 
   const cardsToPrint = selectedCoffees.flatMap((coffee) =>
-  Array.from({ length: copies }, (_, index) => ({
-    ...coffee,
-    printId: `${coffee.id}-${index}`,
-  }))
-);
+    Array.from({ length: copies }, (_, index) => ({
+      ...coffee,
+      printId: `${coffee.id}-${index}`,
+    }))
+  );
+
+  const printPages = [];
+  for (let i = 0; i < cardsToPrint.length; i += 8) {
+    printPages.push(cardsToPrint.slice(i, i + 8));
+  }
+
+  function updateField(key, value) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
 
   return (
     <main className="app-shell">
@@ -193,7 +252,9 @@ function App() {
         <div>
           <div className="eyebrow">BACK TO BLACK COFFEE</div>
           <h1>Coffee Cards</h1>
-          <p className="subtitle">Manage coffees, QR codes and printed cards.</p>
+          <p className="subtitle">
+            Manage coffees, QR codes and printed cards.
+          </p>
         </div>
         <div className="staff-label">STAFF TOOL</div>
       </header>
@@ -207,7 +268,7 @@ function App() {
         </div>
         <div className="stat-panel">
           <span className="stat-number">{selected.length}</span>
-          <span className="stat-label">Selected to print</span>
+          <span className="stat-label">Selected coffees</span>
         </div>
       </section>
 
@@ -248,9 +309,7 @@ function App() {
               <input
                 required
                 value={form.name}
-                onChange={(event) =>
-                  setForm({ ...form, name: event.target.value })
-                }
+                onChange={(event) => updateField("name", event.target.value)}
                 placeholder="e.g. Colombia Excelso EP"
               />
             </label>
@@ -260,20 +319,64 @@ function App() {
                 Origin
                 <input
                   value={form.origin}
-                  onChange={(event) =>
-                    setForm({ ...form, origin: event.target.value })
-                  }
+                  onChange={(event) => updateField("origin", event.target.value)}
                   placeholder="e.g. Colombia"
                 />
               </label>
               <label>
-                Process
+                Farms
+                <input
+                  value={form.farms}
+                  onChange={(event) => updateField("farms", event.target.value)}
+                  placeholder="e.g. Various farms"
+                />
+              </label>
+              <label>
+                Variety
+                <input
+                  value={form.variety}
+                  onChange={(event) => updateField("variety", event.target.value)}
+                  placeholder="e.g. Bourbon, Caturra"
+                />
+              </label>
+              <label>
+                Region
+                <input
+                  value={form.region}
+                  onChange={(event) => updateField("region", event.target.value)}
+                  placeholder="e.g. Huila"
+                />
+              </label>
+              <label>
+                Processing
                 <input
                   value={form.process}
-                  onChange={(event) =>
-                    setForm({ ...form, process: event.target.value })
-                  }
+                  onChange={(event) => updateField("process", event.target.value)}
                   placeholder="e.g. Washed"
+                />
+              </label>
+              <label>
+                Harvest
+                <input
+                  value={form.harvest}
+                  onChange={(event) => updateField("harvest", event.target.value)}
+                  placeholder="e.g. 2025/26"
+                />
+              </label>
+              <label>
+                Altitude
+                <input
+                  value={form.altitude}
+                  onChange={(event) => updateField("altitude", event.target.value)}
+                  placeholder="e.g. 1860m"
+                />
+              </label>
+              <label>
+                Mouthfeel
+                <input
+                  value={form.mouthfeel}
+                  onChange={(event) => updateField("mouthfeel", event.target.value)}
+                  placeholder="e.g. Full body"
                 />
               </label>
             </div>
@@ -283,7 +386,7 @@ function App() {
               <textarea
                 value={form.tastingNotes}
                 onChange={(event) =>
-                  setForm({ ...form, tastingNotes: event.target.value })
+                  updateField("tastingNotes", event.target.value)
                 }
                 placeholder="e.g. Caramel, citrus, chocolate"
                 rows="2"
@@ -297,7 +400,7 @@ function App() {
                 type="url"
                 value={form.productUrl}
                 onChange={(event) =>
-                  setForm({ ...form, productUrl: event.target.value })
+                  updateField("productUrl", event.target.value)
                 }
                 placeholder="Paste the full product page link"
               />
@@ -333,10 +436,7 @@ function App() {
                 View product page ↗
               </a>
             </div>
-            <button
-              className="small-button"
-              onClick={() => startEdit(coffee)}
-            >
+            <button className="small-button" onClick={() => startEdit(coffee)}>
               Edit
             </button>
             <button
@@ -374,45 +474,52 @@ function App() {
         <div>
           <h2>Print coffee cards</h2>
           <p>
-            Select the coffees you want. Cards are arranged four per A4 page.
+            Select coffees and choose how many copies of each to print.
+            Eight cards fit on each A4 sheet.
           </p>
         </div>
+
         <div className="print-actions">
-          <label className="copies-control">
-  Copies:
-  <select
-    value={copies}
-    onChange={(event) => setCopies(Number(event.target.value))}
-  >
-    {[1, 2, 3, 4, 5, 6, 7, 8].map((number) => (
-      <option key={number} value={number}>
-        {number}
-      </option>
-    ))}
-  </select>
-</label>
           <button
             className="secondary-button"
-            onClick={() =>
-              setSelected(activeCoffees.map((coffee) => coffee.id))
-            }
+            onClick={() => setSelected(activeCoffees.map((coffee) => coffee.id))}
           >
             Select all active
           </button>
+
+          <label className="copies-control">
+            Copies of each:
+            <select
+              value={copies}
+              onChange={(event) => setCopies(Number(event.target.value))}
+            >
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((number) => (
+                <option key={number} value={number}>
+                  {number}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <button
             className="primary-button"
-            disabled={selectedCoffees.length === 0}
+            disabled={cardsToPrint.length === 0}
             onClick={() => window.print()}
           >
-           Print {cardsToPrint.length} card
-{cardsToPrint.length === 1 ? "" : "s"}
+            Print {cardsToPrint.length} card
+            {cardsToPrint.length === 1 ? "" : "s"}
           </button>
         </div>
-        {selectedCoffees.length > 0 && (
+
+        {cardsToPrint.length > 0 && (
           <div className="print-preview">
-            {cardsToPrint.map((coffee) => (
-  <CoffeeCard key={coffee.printId} coffee={coffee} />
-))}
+            {printPages.map((page, pageIndex) => (
+              <div className="print-page" key={pageIndex}>
+                {page.map((coffee) => (
+                  <CoffeeCard key={coffee.printId} coffee={coffee} />
+                ))}
+              </div>
+            ))}
           </div>
         )}
       </section>
