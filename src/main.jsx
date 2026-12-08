@@ -45,6 +45,7 @@ const detailFields = [
   ["Mouthfeel", "mouthfeel"],
 ];
 
+
 function CoffeeCard({ coffee }) {
   const [qr, setQr] = useState("");
 
@@ -52,7 +53,7 @@ function CoffeeCard({ coffee }) {
     let cancelled = false;
 
     QRCode.toDataURL(coffee.productUrl, {
-      width: 300,
+      width: 400,
       margin: 2,
       errorCorrectionLevel: "H",
     })
@@ -72,44 +73,49 @@ function CoffeeCard({ coffee }) {
 
   return (
     <article className="coffee-card">
-      <div className="card-brand">BACK TO BLACK COFFEE</div>
+      <div className="card-copy">
+        <div className="card-brand">BACK TO BLACK COFFEE</div>
 
-      <h2>{coffee.name}</h2>
+        <h2>{coffee.name}</h2>
 
-      {coffee.origin && (
-        <div className="card-origin">{coffee.origin}</div>
-      )}
+        {coffee.origin && (
+          <div className="card-origin">{coffee.origin}</div>
+        )}
 
-      {coffee.tastingNotes && (
-        <div className="card-tasting">
-          <strong>Notes:</strong> {coffee.tastingNotes}
-        </div>
-      )}
+        {coffee.tastingNotes && (
+          <div className="card-tasting">
+            <strong>Notes:</strong> {coffee.tastingNotes}
+          </div>
+        )}
 
-      {availableDetails.length > 0 && (
-        <div className="card-details">
-          {availableDetails.map(([label, key]) => (
-            <div className="card-detail" key={key}>
-              <strong>{label}:</strong>
-              <span>{coffee[key]}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="card-qr">
-        {qr ? (
-          <img src={qr} alt={`QR code for ${coffee.name}`} />
-        ) : (
-          <span>Preparing QR code…</span>
+        {availableDetails.length > 0 && (
+          <div className="card-details">
+            {availableDetails.map(([label, key]) => (
+              <div className="card-detail" key={key}>
+                <strong>{label}:</strong>
+                <span>{coffee[key]}</span>
+              </div>
+            ))}
+          </div>
         )}
       </div>
 
-      <div className="card-scan">SCAN TO EXPLORE THIS COFFEE</div>
+      <div className="card-qr-panel">
+        <div className="card-qr">
+          {qr ? (
+            <img src={qr} alt={`QR code for ${coffee.name}`} />
+          ) : (
+            <span>Preparing QR code…</span>
+          )}
+        </div>
+        <div className="card-scan">SCAN TO EXPLORE THIS COFFEE</div>
+      </div>
+
       <div className="card-footer">backtoblackcoffee.nl</div>
     </article>
   );
 }
+
 
 function App() {
   const [coffees, setCoffees] = useState(() => {
