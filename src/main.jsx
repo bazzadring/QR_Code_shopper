@@ -121,9 +121,10 @@ function App() {
 
       // Add the new fields to older saved coffee records.
       return parsed.map((coffee) => ({
-        ...emptyForm,
-        ...coffee,
-      }));
+  ...emptyForm,
+  ...(coffee.id === starterCoffee.id ? starterCoffee : {}),
+  ...coffee,
+}));
     } catch {
       return [starterCoffee];
     }
