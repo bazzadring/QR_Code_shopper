@@ -69,6 +69,7 @@ function App() {
   });
 
   const [selected, setSelected] = useState([]);
+  const [copies, setCopies] = useState(1);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
@@ -178,6 +179,13 @@ function App() {
   const selectedCoffees = coffees.filter(
     (coffee) => selected.includes(coffee.id) && coffee.active
   );
+
+  const cardsToPrint = selectedCoffees.flatMap((coffee) =>
+  Array.from({ length: copies }, (_, index) => ({
+    ...coffee,
+    printId: `${coffee.id}-${index}`,
+  }))
+);
 
   return (
     <main className="app-shell">
@@ -370,6 +378,19 @@ function App() {
           </p>
         </div>
         <div className="print-actions">
+          <label className="copies-control">
+  Copies:
+  <select
+    value={copies}
+    onChange={(event) => setCopies(Number(event.target.value))}
+  >
+    {[1, 2, 3, 4, 5, 6, 7, 8].map((number) => (
+      <option key={number} value={number}>
+        {number}
+      </option>
+    ))}
+  </select>
+</label>
           <button
             className="secondary-button"
             onClick={() =>
@@ -383,15 +404,15 @@ function App() {
             disabled={selectedCoffees.length === 0}
             onClick={() => window.print()}
           >
-            Print {selectedCoffees.length} card
-            {selectedCoffees.length === 1 ? "" : "s"}
+           Print {cardsToPrint.length} card
+{cardsToPrint.length === 1 ? "" : "s"}
           </button>
         </div>
         {selectedCoffees.length > 0 && (
           <div className="print-preview">
-            {selectedCoffees.map((coffee) => (
-              <CoffeeCard key={coffee.id} coffee={coffee} />
-            ))}
+            {cardsToPrint.map((coffee) => (
+  <CoffeeCard key={coffee.printId} coffee={coffee} />
+))}
           </div>
         )}
       </section>
