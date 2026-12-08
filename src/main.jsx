@@ -1,0 +1,404 @@
+
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import QRCode from "qrcode";
+import "./styles.css";
+
+const starterCoffee = {
+  id: "colombia-excelso",
+  name: "Colombia Excelso EP",
+  origin: "Colombia",
+  process: "Washed",
+  tastingNotes: "Caramel, citrus, milk chocolate, nuts and peach",
+  productUrl:
+    "https://backtoblackcoffee.nl/en/shop/colombia-excelso-ep-washed/",
+  active: true,
+};
+
+function CoffeeCard({ coffee }) {
+  const [qr, setQr] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    QRCode.toDataURL(coffee.productUrl, {
+      width: 300,
+      margin: 2,
+      errorCorrectionLevel: "H",
+    }).then((url) => {
+      if (!cancelled) setQr(url);
+    }).catch(() => setQr(""));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [coffee.productUrl]);
+
+  return (
+    <article className="coffee-card">
+      <div className="card-brand">BACK TO BLACK COFFEE</div>
+      <div className="card-rule" />
+      <div className="card-origin">{coffee.origin || "SPECIALTY COFFEE"}</div>
+      <h2>{coffee.name}</h2>
+      {coffee.process && <p className="card-process">{coffee.process}</p>}
+      {coffee.tastingNotes && (
+        <p className="card-notes">{coffee.tastingNotes}</p>
+      )}
+      <div className="card-qr">
+        {qr ? (
+          <img src={qr} alt={`QR code for ${coffee.name}`} />
+        ) : (
+          <span>Preparing QR code…</span>
+        )}
+      </div>
+      <p className="card-scan">SCAN TO EXPLORE THIS COFFEE</p>
+      <div className="card-rule" />
+      <div className="card-footer">backtoblackcoffee.nl</div>
+    </article>
+  );
+}
+
+function App() {
+  const [coffees, setCoffees] = useState(() => {
+    try {
+      const saved = localStorage.getItem("coffee-cards-data");
+      return saved ? JSON.parse(saved) : [starterCoffee];
+    } catch {
+      return [starterCoffee];
+    }
+  });
+
+  const [selected, setSelected] = useState([]);
+  const [editingId, setEditingId] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const emptyForm = {
+    name: "",
+    origin: "",
+    process: "",
+    tastingNotes: "",
+    productUrl: "",
+  };
+
+  const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    localStorage.setItem("coffee-cards-data", JSON.stringify(coffees));
+  }, [coffees]);
+
+  const activeCoffees = useMemo(
+    () =>
+      coffees.filter(
+        (coffee) =>
+          coffee.active &&
+          `${coffee.name} ${coffee.origin}`.toLowerCase().includes(search.toLowerCase())
+      ),
+    [coffees, search]
+  );
+
+  function startNewCoffee() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
+  }
+
+  function startEdit(coffee) {
+    setEditingId(coffee.id);
+    setForm({
+      name: coffee.name || "",
+      origin: coffee.origin || "",
+      process: coffee.process || "",
+      tastingNotes: coffee.tastingNotes || "",
+      productUrl: coffee.productUrl || "",
+    });
+    setShowForm(true);
+  }
+
+  function saveCoffee(event) {
+    event.preventDefault();
+
+    const cleanUrl = form.productUrl.trim();
+
+    try {
+      const parsedUrl = new URL(cleanUrl);
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        throw new Error("Invalid URL");
+      }
+    } catch {
+      alert("Please enter a valid product page URL.");
+      return;
+    }
+
+    if (!form.name.trim()) {
+      alert("Please enter a coffee name.");
+      return;
+    }
+
+    if (editingId) {
+      setCoffees((current) =>
+        current.map((coffee) =>
+          coffee.id === editingId
+            ? { ...coffee, ...form, productUrl: cleanUrl }
+            : coffee
+        )
+      );
+    } else {
+      const newCoffee = {
+        ...form,
+        productUrl: cleanUrl,
+        id: crypto.randomUUID(),
+        active: true,
+      };
+      setCoffees((current) => [...current, newCoffee]);
+    }
+
+    setShowForm(false);
+    setForm(emptyForm);
+    setEditingId(null);
+  }
+
+  function toggleActive(id) {
+    setCoffees((current) =>
+      current.map((coffee) =>
+        coffee.id === id ? { ...coffee, active: !coffee.active } : coffee
+      )
+    );
+    setSelected((current) => current.filter((item) => item !== id));
+  }
+
+  function toggleSelected(id) {
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id]
+    );
+  }
+
+  const selectedCoffees = coffees.filter(
+    (coffee) => selected.includes(coffee.id) && coffee.active
+  );
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <div>
+          <div className="eyebrow">BACK TO BLACK COFFEE</div>
+          <h1>Coffee Cards</h1>
+          <p className="subtitle">Manage coffees, QR codes and printed cards.</p>
+        </div>
+        <div className="staff-label">STAFF TOOL</div>
+      </header>
+
+      <section className="dashboard">
+        <div className="stat-panel">
+          <span className="stat-number">
+            {coffees.filter((coffee) => coffee.active).length}
+          </span>
+          <span className="stat-label">Active coffees</span>
+        </div>
+        <div className="stat-panel">
+          <span className="stat-number">{selected.length}</span>
+          <span className="stat-label">Selected to print</span>
+        </div>
+      </section>
+
+      <section className="toolbar">
+        <div>
+          <h2>Your coffees</h2>
+          <p>Manage the coffees currently available.</p>
+        </div>
+        <button className="primary-button" onClick={startNewCoffee}>
+          + Add coffee
+        </button>
+      </section>
+
+      <input
+        className="search-input"
+        type="search"
+        placeholder="Search coffees…"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+
+      {showForm && (
+        <section className="form-panel">
+          <div className="form-heading">
+            <h2>{editingId ? "Edit coffee" : "Add a coffee"}</h2>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => setShowForm(false)}
+            >
+              Cancel
+            </button>
+          </div>
+
+          <form onSubmit={saveCoffee}>
+            <label>
+              Coffee name *
+              <input
+                required
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                placeholder="e.g. Colombia Excelso EP"
+              />
+            </label>
+
+            <div className="form-grid">
+              <label>
+                Origin
+                <input
+                  value={form.origin}
+                  onChange={(event) =>
+                    setForm({ ...form, origin: event.target.value })
+                  }
+                  placeholder="e.g. Colombia"
+                />
+              </label>
+              <label>
+                Process
+                <input
+                  value={form.process}
+                  onChange={(event) =>
+                    setForm({ ...form, process: event.target.value })
+                  }
+                  placeholder="e.g. Washed"
+                />
+              </label>
+            </div>
+
+            <label>
+              Tasting notes
+              <textarea
+                value={form.tastingNotes}
+                onChange={(event) =>
+                  setForm({ ...form, tastingNotes: event.target.value })
+                }
+                placeholder="e.g. Caramel, citrus, chocolate"
+                rows="2"
+              />
+            </label>
+
+            <label>
+              Back to Black product page URL *
+              <input
+                required
+                type="url"
+                value={form.productUrl}
+                onChange={(event) =>
+                  setForm({ ...form, productUrl: event.target.value })
+                }
+                placeholder="Paste the full product page link"
+              />
+            </label>
+
+            <button className="primary-button" type="submit">
+              {editingId ? "Save changes" : "Add coffee"}
+            </button>
+          </form>
+        </section>
+      )}
+
+      <section className="coffee-list">
+        {activeCoffees.length === 0 && (
+          <p className="empty-message">No active coffees found.</p>
+        )}
+
+        {activeCoffees.map((coffee) => (
+          <div className="coffee-row" key={coffee.id}>
+            <input
+              className="select-checkbox"
+              type="checkbox"
+              aria-label={`Select ${coffee.name} for printing`}
+              checked={selected.includes(coffee.id)}
+              onChange={() => toggleSelected(coffee.id)}
+            />
+            <div className="coffee-info">
+              <strong>{coffee.name}</strong>
+              <span>
+                {[coffee.origin, coffee.process].filter(Boolean).join(" · ")}
+              </span>
+              <a href={coffee.productUrl} target="_blank" rel="noreferrer">
+                View product page ↗
+              </a>
+            </div>
+            <button
+              className="small-button"
+              onClick={() => startEdit(coffee)}
+            >
+              Edit
+            </button>
+            <button
+              className="small-button deactivate-button"
+              onClick={() => toggleActive(coffee.id)}
+            >
+              Deactivate
+            </button>
+          </div>
+        ))}
+      </section>
+
+      {coffees.some((coffee) => !coffee.active) && (
+        <details className="inactive-section">
+          <summary>
+            Inactive coffees ({coffees.filter((coffee) => !coffee.active).length})
+          </summary>
+          {coffees
+            .filter((coffee) => !coffee.active)
+            .map((coffee) => (
+              <div className="inactive-row" key={coffee.id}>
+                <span>{coffee.name}</span>
+                <button
+                  className="small-button"
+                  onClick={() => toggleActive(coffee.id)}
+                >
+                  Reactivate
+                </button>
+              </div>
+            ))}
+        </details>
+      )}
+
+      <section className="print-panel">
+        <div>
+          <h2>Print coffee cards</h2>
+          <p>
+            Select the coffees you want. Cards are arranged four per A4 page.
+          </p>
+        </div>
+        <div className="print-actions">
+          <button
+            className="secondary-button"
+            onClick={() =>
+              setSelected(activeCoffees.map((coffee) => coffee.id))
+            }
+          >
+            Select all active
+          </button>
+          <button
+            className="primary-button"
+            disabled={selectedCoffees.length === 0}
+            onClick={() => window.print()}
+          >
+            Print {selectedCoffees.length} card
+            {selectedCoffees.length === 1 ? "" : "s"}
+          </button>
+        </div>
+        {selectedCoffees.length > 0 && (
+          <div className="print-preview">
+            {selectedCoffees.map((coffee) => (
+              <CoffeeCard key={coffee.id} coffee={coffee} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <footer>COFFEE CARDS · INTERNAL STAFF TOOL</footer>
+    </main>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);
