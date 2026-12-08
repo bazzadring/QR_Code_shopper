@@ -435,11 +435,136 @@ footer {
   }
 }
 
+
 @page {
   size: A4 portrait;
   margin: 10mm;
 }
 
+.copies-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.copies-control select {
+  border: 1px solid #dedbd1;
+  background: white;
+  border-radius: 5px;
+  padding: 9px;
+  font: inherit;
+}
+
+.print-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, 67mm);
+  gap: 3mm;
+  margin-bottom: 20px;
+}
+
+.coffee-card {
+  background: #fff;
+  border: 1px solid #e3dfd5;
+  padding: 5mm;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  text-align: center;
+  overflow: hidden;
+}
+
+.card-brand {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.coffee-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  line-height: 1.15;
+  margin: 3px 0;
+}
+
+.card-origin {
+  color: #788066;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.card-tasting {
+  font-size: 9px;
+  line-height: 1.3;
+  color: #55564e;
+  margin: 3px 0;
+}
+
+.card-details {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 7px;
+  text-align: left;
+  font-size: 8px;
+  line-height: 1.2;
+}
+
+.card-detail strong {
+  color: #55564e;
+}
+
+.card-detail span {
+  overflow-wrap: anywhere;
+}
+
+.card-qr {
+  width: 55px;
+  height: 55px;
+  margin: 2px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-qr img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.card-scan {
+  font-size: 7px;
+  letter-spacing: 1px;
+  margin: 2px 0;
+}
+
+.card-footer {
+  font-size: 8px;
+  color: #77766c;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 600px) {
+  .print-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 67mm);
+    gap: 3mm;
+  }
+
+  .coffee-card {
+    padding: 3mm;
+  }
+
+  .card-details {
+    font-size: 7px;
+  }
+}
 
 @media print {
   body {
@@ -472,62 +597,32 @@ footer {
   }
 
   .print-preview {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 66mm);
-    gap: 3mm;
+    display: block;
     margin: 0;
   }
 
+  .print-page {
+    width: 190mm;
+    height: 277mm;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 67mm);
+    gap: 3mm;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
   .coffee-card {
-    height: 66mm;
+    height: 67mm;
     min-height: 0;
+    padding: 4mm;
     border: 1px solid #ddd;
-    padding: 4mm 5mm;
     break-inside: avoid;
     page-break-inside: avoid;
-    justify-content: space-around;
-  }
-
-  .card-brand {
-    font-size: 8px;
-  }
-
-  .card-rule {
-    margin: 3px 0;
-  }
-
-  .card-origin {
-    font-size: 8px;
-    margin-top: 2px;
-  }
-
-  .coffee-card h2 {
-    font-size: 17px;
-    margin: 3px 0;
-  }
-
-  .card-process {
-    font-size: 9px;
-  }
-
-  .card-notes {
-    font-size: 9px;
-    line-height: 1.3;
-    margin: 4px auto;
-  }
-
-  .card-qr {
-    width: 85px;
-    height: 85px;
-    margin: 3px auto;
-  }
-
-  .card-scan {
-    font-size: 7px;
-  }
-
-  .card-footer {
-    font-size: 8px;
   }
 }
