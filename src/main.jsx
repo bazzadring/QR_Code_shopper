@@ -2,6 +2,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import QRCode from "qrcode";
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { collection, onSnapshot, setDoc, doc } from "firebase/firestore";
+import { auth, db } from "./firebase";
 import "./styles.css";
 
 const starterCoffee = {
@@ -118,34 +121,81 @@ function CoffeeCard({ coffee }) {
 
 
 function App() {
-  const [coffees, setCoffees] = useState(() => {
-    try {
-      const saved = localStorage.getItem("coffee-cards-data");
-      if (!saved) return [starterCoffee];
+    const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
 
-      const parsed = JSON.parse(saved);
-
-      // Add the new fields to older saved coffee records.
-      return parsed.map((coffee) => ({
-  ...emptyForm,
-  ...(coffee.id === starterCoffee.id ? starterCoffee : {}),
-  ...coffee,
-}));
-    } catch {
-      return [starterCoffee];
-    }
-  });
-
+  const [coffees, setCoffees] = useState([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [databaseError, setDatabaseError] = useState("");
   const [selected, setSelected] = useState([]);
-  const [copies, setCopies] = useState(1);
-  const [editingId, setEditingId] = useState(null);
-  const [showForm, setShowForm] = useState(false);
-  const [search, setSearch] = useState("");
-  const [form, setForm] = useState(emptyForm);
+const [copies, setCopies] = useState(1);
+const [editingId, setEditingId] = useState(null);
+const [showForm, setShowForm] = useState(false);
+const [search, setSearch] = useState("");
+const [form, setForm] = useState(emptyForm);
 
   useEffect(() => {
-    localStorage.setItem("coffee-cards-data", JSON.stringify(coffees));
-  }, [coffees]);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setCoffees([]);
+      setDataLoading(true);
+      return;
+    }
+
+    setDataLoading(true);
+
+    const unsubscribe = onSnapshot(
+      collection(db, "coffees"),
+      (snapshot) => {
+        const coffeeRecords = snapshot.docs.map((coffeeDoc) => ({
+          ...emptyForm,
+          ...coffeeDoc.data(),
+          id: coffeeDoc.id,
+        }));
+
+        setCoffees(coffeeRecords);
+        setDatabaseError("");
+        setDataLoading(false);
+      },
+      (error) => {
+        console.error("Firestore error:", error);
+        setDatabaseError("Unable to load coffees. Please refresh the page.");
+        setDataLoading(false);
+      }
+    );
+
+    return unsubscribe;
+  }, [user]);
+    async function handleLogin(event) {
+    event.preventDefault();
+    setLoginError("");
+
+    try {
+      await signInWithEmailAndPassword(
+        auth,
+        loginEmail.trim(),
+        loginPassword
+      );
+      setLoginPassword("");
+    } catch (error) {
+      setLoginError("Email or password not recognised. Please try again.");
+    }
+  }
+
+  async function handleLogout() {
+    await signOut(auth);
+  }
 
   const activeCoffees = useMemo(
     () =>
@@ -171,7 +221,7 @@ function App() {
     setShowForm(true);
   }
 
-  function saveCoffee(event) {
+    async function saveCoffee(event) {
     event.preventDefault();
 
     const cleanUrl = form.productUrl.trim();
@@ -191,40 +241,42 @@ function App() {
       return;
     }
 
-    if (editingId) {
-      setCoffees((current) =>
-        current.map((coffee) =>
-          coffee.id === editingId
-            ? { ...coffee, ...form, productUrl: cleanUrl }
-            : coffee
-        )
-      );
-    } else {
-      setCoffees((current) => [
-        ...current,
-        {
-          ...form,
-          productUrl: cleanUrl,
-          id: crypto.randomUUID(),
-          active: true,
-        },
-      ]);
+    const coffee = {
+      ...form,
+      productUrl: cleanUrl,
+      id: editingId || crypto.randomUUID(),
+      active: editingId
+        ? coffees.find((item) => item.id === editingId)?.active ?? true
+        : true,
+    };
+
+    try {
+      await setDoc(doc(db, "coffees", coffee.id), coffee);
+      setShowForm(false);
+      setForm(emptyForm);
+      setEditingId(null);
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("Could not save this coffee. Please try again.");
     }
-
-    setShowForm(false);
-    setForm(emptyForm);
-    setEditingId(null);
   }
+    async function toggleActive(id) {
+    const coffee = coffees.find((item) => item.id === id);
 
-  function toggleActive(id) {
-    setCoffees((current) =>
-      current.map((coffee) =>
-        coffee.id === id ? { ...coffee, active: !coffee.active } : coffee
-      )
-    );
-    setSelected((current) => current.filter((item) => item !== id));
+    if (!coffee) return;
+
+    try {
+      await setDoc(
+        doc(db, "coffees", id),
+        { ...coffee, active: !coffee.active }
+      );
+
+      setSelected((current) => current.filter((item) => item !== id));
+    } catch (error) {
+      console.error("Update error:", error);
+      alert("Could not update this coffee. Please try again.");
+    }
   }
-
   function toggleSelected(id) {
     setSelected((current) =>
       current.includes(id)
@@ -253,6 +305,56 @@ function App() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+    if (authLoading) {
+    return <div className="login-screen">Loading Coffee Cards...</div>;
+  }
+
+  if (!user) {
+    return (
+      <main className="login-screen">
+        <div className="login-panel">
+          <div className="eyebrow">BACK TO BLACK COFFEE</div>
+          <h1>Coffee Cards</h1>
+          <p>Staff login</p>
+
+          <form onSubmit={handleLogin}>
+            <label>
+              Email address
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(event) => setLoginEmail(event.target.value)}
+                placeholder="Your staff email"
+              />
+            </label>
+
+            <label>
+              Password
+              <input
+                type="password"
+                required
+                value={loginPassword}
+                onChange={(event) => setLoginPassword(event.target.value)}
+                placeholder="Your password"
+              />
+            </label>
+
+            {loginError && <p className="login-error">{loginError}</p>}
+
+            <button className="primary-button" type="submit">
+              Log in
+            </button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
+  if (dataLoading) {
+    return <div className="login-screen">Loading coffee records...</div>;
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -263,9 +365,20 @@ function App() {
             Manage coffees, QR codes and printed cards.
           </p>
         </div>
-        <div className="staff-label">STAFF TOOL</div>
+        <div className="staff-actions">
+  <span className="staff-label">STAFF TOOL</span>
+  <span className="staff-email">{user.email}</span>
+  <button className="small-button" onClick={handleLogout}>
+    Log out
+  </button>
+</div>
       </header>
 
+      {databaseError && (
+  <div className="database-error">
+    {databaseError}
+  </div>
+)}
       <section className="dashboard">
         <div className="stat-panel">
           <span className="stat-number">
