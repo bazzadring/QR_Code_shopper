@@ -238,13 +238,23 @@ h1 {
   text-align: left;
 }
 
-/* Faint illustration, restricted to the information side of the card. */
-.coffee-card::before {
+/* Illustration is contained within the text block. */
+.card-copy {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+/* Illustration belongs to the text block only, and scales with its height. */
+.card-copy::before {
   position: absolute;
-  z-index: 0;
-  inset: 0 auto 0 0;
-  width: 68%;
-  background-image: url('./Koffiechicks-overlay.png');
+  z-index: -1;
+  inset: 0;
+  background-image: url('./koffiechicks-overlay.png');
   background-repeat: no-repeat;
   background-position: left center;
   background-size: contain;
@@ -253,19 +263,10 @@ h1 {
   pointer-events: none;
 }
 
-.card-copy {
-  position: relative;
-  z-index: 1;
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
-  min-width: 0;
-}
-
 .card-brand {
   margin-bottom: 5px;
   color: #77766c;
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -273,7 +274,7 @@ h1 {
 .coffee-card h2 {
   margin: 0 0 5px;
   font-family: 'Playfair Display', serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -282,7 +283,7 @@ h1 {
 .card-origin {
   margin-bottom: 7px;
   color: #788066;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   line-height: 1.25;
   text-transform: uppercase;
@@ -290,25 +291,25 @@ h1 {
 }
 
 .card-tasting {
-  margin: 5px 0 7px;
+  margin: 0 0 3px;
   color: #55564e;
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: 13px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .card-details {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   width: 100%;
   color: #55564e;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.25;
   text-align: left;
 }
 
-.card-detail { display: flex; gap: 3px; min-width: 0; }
+.card-detail { display: flex; gap: 3px; min-width: 0; line-height: 1.25; }
 .card-detail strong { flex: 0 0 auto; color: #55564e; }
 .card-detail span { min-width: 0; overflow-wrap: anywhere; }
 
@@ -339,7 +340,7 @@ h1 {
 }
 .card-qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .card-qr span { font-size: 7px; text-align: center; }
-.card-scan { margin: 0; font-size: 6px; line-height: 1.2; letter-spacing: .5px; text-align: center; }
+.card-scan { margin: 0; font-size: 8px; line-height: 1.2; letter-spacing: .5px; text-align: center; }
 
 .card-footer {
   position: relative;
@@ -349,7 +350,7 @@ h1 {
   padding-top: 3px;
   border-top: 1px solid #e8e5dc;
   color: #77766c;
-  font-size: 7px;
+  font-size: 8px;
   letter-spacing: .5px;
   text-align: center;
 }
@@ -396,8 +397,6 @@ footer { margin-top: 40px; color: #929084; font-size: 9px; letter-spacing: 2px; 
   .print-preview { align-items: stretch; }
   .print-page { width: 100%; }
   .coffee-card { padding: 2mm; column-gap: 1.5mm; }
-  .coffee-card h2 { font-size: 14px; }
-  .card-details, .card-tasting { font-size: 9px; }
   .card-qr-panel { padding: 4px; }
   .login-panel { padding: 28px 22px; }
 }
@@ -449,6 +448,6 @@ footer { margin-top: 40px; color: #929084; font-size: 9px; letter-spacing: 2px; 
   }
 
   /* Do not apply the small-screen preview font reductions to printed cards. */
-  .coffee-card h2 { font-size: 20px; }
-  .card-tasting, .card-details { font-size: 12px; }
+  .coffee-card h2 { font-size: 22px; }
+  .card-tasting, .card-details { font-size: 13px; }
 }
