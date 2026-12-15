@@ -341,8 +341,8 @@ h1 {
 
 .card-origin {
   color: #788066;
-  font-size: 10px;
-  letter-spacing: 2px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   margin-top: 8px;
 }
@@ -495,26 +495,26 @@ footer {
 
 .card-origin {
   color: #788066;
-  font-size: 9px;
-  letter-spacing: 1px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
 .card-tasting {
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.3;
   color: #55564e;
-  margin: 3px 0;
+  margin: 4px 0;
 }
 
 .card-details {
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3px 7px;
+  gap: 4px 8px;
   text-align: left;
-  font-size: 8px;
-  line-height: 1.2;
+  font-size: 11px;
+  line-height: 1.25;
 }
 
 .card-detail strong {
@@ -693,27 +693,27 @@ footer {
 
 .card-origin {
   color: #788066;
-  font-size: 8px;
-  letter-spacing: 0.8px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   margin-bottom: 6px;
 }
 
 .card-tasting {
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.3;
   color: #55564e;
-  margin-bottom: 6px;
+  margin: 4px 0;
 }
 
 .card-details {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
   text-align: left;
-  font-size: 7.5px;
-  line-height: 1.2;
+  font-size: 11px;
+  line-height: 1.25;
 }
 
 .card-detail {
