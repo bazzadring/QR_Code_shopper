@@ -6,6 +6,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebas
 import { collection, onSnapshot, setDoc, doc } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import "./styles.css";
+import koffiechicksOverlay from "./koffiechicks-overlay.png";
 
 const starterCoffee = {
   id: "colombia-excelso",
