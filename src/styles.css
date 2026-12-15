@@ -364,7 +364,7 @@ h1 {
   line-height: 1.6;
   color: #66665d;
   max-width: 250px;
-  margin: 12px auto;
+  margin: 12px auto 3px;
 }
 
 .card-qr {
