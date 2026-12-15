@@ -671,6 +671,8 @@ footer {
   grid-row: 1;
   min-width: 0;
   align-self: center;
+  position: relative;
+  z-index: 1;
 }
 
 .card-brand {
@@ -739,6 +741,11 @@ footer {
   justify-content: center;
   min-width: 0;
   gap: 5px;
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  padding: 8px;
+  border-radius: 6px;
 }
 
 .card-qr {
@@ -780,6 +787,8 @@ footer {
   font-size: 7px;
   color: #77766c;
   letter-spacing: 0.5px;
+  position: relative;
+  z-index: 1;
 }
 
 /* Keep the preview tidy on smaller screens */
