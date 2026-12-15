@@ -77,6 +77,11 @@ function CoffeeCard({ coffee }) {
 
   return (
     <article className="coffee-card">
+      <img
+  src={koffiechicksOverlay}
+  alt=""
+  className="card-artwork"
+/>
       <div className="card-copy">
         <div className="card-brand">BACK TO BLACK COFFEE</div>
 
