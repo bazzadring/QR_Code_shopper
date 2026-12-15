@@ -245,7 +245,7 @@ h1 {
   isolation: isolate;
   grid-column: 1;
   grid-row: 1;
-  align-self: center;
+  align-self: start;
   min-width: 0;
 }
 
@@ -264,7 +264,7 @@ h1 {
 }
 
 .card-brand {
-  margin-bottom: 5px;
+  margin-bottom: 3px;
   color: #77766c;
   font-size: 9px;
   font-weight: 700;
@@ -291,25 +291,25 @@ h1 {
 }
 
 .card-tasting {
-  margin: 0 0 3px;
+  margin: 0 0 2px;
   color: #55564e;
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .card-details {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   width: 100%;
   color: #55564e;
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.2;
   text-align: left;
 }
 
-.card-detail { display: flex; gap: 3px; min-width: 0; line-height: 1.25; }
+.card-detail { display: flex; gap: 3px; min-width: 0; line-height: 1.2; }
 .card-detail strong { flex: 0 0 auto; color: #55564e; }
 .card-detail span { min-width: 0; overflow-wrap: anywhere; }
 
@@ -449,5 +449,5 @@ footer { margin-top: 40px; color: #929084; font-size: 9px; letter-spacing: 2px; 
 
   /* Do not apply the small-screen preview font reductions to printed cards. */
   .coffee-card h2 { font-size: 22px; }
-  .card-tasting, .card-details { font-size: 13px; }
+  .card-tasting, .card-details { font-size: 12px; }
 }
