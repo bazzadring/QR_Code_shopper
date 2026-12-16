@@ -1,6 +1,8 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
+/* =========================================================
+   1. Global styles
+   ========================================================= */
 :root {
   font-family: 'DM Sans', sans-serif;
   color: #292b25;
@@ -19,7 +21,9 @@ body {
   background: #f4f2ec;
 }
 
-button, input, textarea {
+button,
+input,
+textarea {
   font: inherit;
 }
 
@@ -32,6 +36,22 @@ button:disabled {
   cursor: not-allowed;
 }
 
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+/* =========================================================
+   2. Main app layout and dashboard
+   ========================================================= */
 .app-shell {
   width: min(1050px, calc(100% - 40px));
   margin: 0 auto;
@@ -54,18 +74,9 @@ button:disabled {
   color: #7a795f;
 }
 
-h1, h2, p {
-  margin-top: 0;
-}
-
-h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 42px;
-  font-weight: 600;
-  margin: 8px 0;
-}
-
-.subtitle, .toolbar p, .print-panel p {
+.subtitle,
+.toolbar p,
+.print-panel p {
   color: #77766c;
   font-size: 14px;
   margin-bottom: 0;
@@ -79,6 +90,19 @@ h1 {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
+}
+
+.staff-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.staff-email {
+  font-size: 13px;
+  color: #666;
 }
 
 .dashboard {
@@ -108,6 +132,9 @@ h1 {
   font-size: 12px;
 }
 
+/* =========================================================
+   3. Toolbar, buttons and search
+   ========================================================= */
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -116,13 +143,17 @@ h1 {
   margin-bottom: 17px;
 }
 
-.toolbar h2, .print-panel h2, .form-panel h2 {
+.toolbar h2,
+.print-panel h2,
+.form-panel h2 {
   font-family: 'Playfair Display', serif;
   font-size: 24px;
   margin-bottom: 5px;
 }
 
-.primary-button, .secondary-button, .small-button {
+.primary-button,
+.secondary-button,
+.small-button {
   border: 0;
   border-radius: 5px;
   padding: 11px 16px;
@@ -154,7 +185,9 @@ h1 {
   color: #8a6253;
 }
 
-.search-input, .form-panel input, .form-panel textarea {
+.search-input,
+.form-panel input,
+.form-panel textarea {
   width: 100%;
   border: 1px solid #dedbd1;
   background: #fff;
@@ -163,7 +196,9 @@ h1 {
   outline: none;
 }
 
-.search-input:focus, .form-panel input:focus, .form-panel textarea:focus {
+.search-input:focus,
+.form-panel input:focus,
+.form-panel textarea:focus {
   border-color: #68765b;
 }
 
@@ -171,6 +206,9 @@ h1 {
   margin-bottom: 15px;
 }
 
+/* =========================================================
+   4. Coffee form
+   ========================================================= */
 .form-panel {
   background: #fff;
   border: 1px solid #e6e2d9;
@@ -219,6 +257,9 @@ h1 {
   align-self: flex-start;
 }
 
+/* =========================================================
+   5. Coffee list and inactive coffees
+   ========================================================= */
 .coffee-list {
   background: #fff;
   border: 1px solid #e6e2d9;
@@ -256,7 +297,8 @@ h1 {
   font-size: 14px;
 }
 
-.coffee-info span, .coffee-info a {
+.coffee-info span,
+.coffee-info a {
   font-size: 12px;
   color: #77766c;
 }
@@ -292,6 +334,9 @@ h1 {
   padding-top: 12px;
 }
 
+/* =========================================================
+   6. Print controls and preview
+   ========================================================= */
 .print-panel {
   margin-top: 38px;
   padding-top: 28px;
@@ -303,144 +348,6 @@ h1 {
   gap: 10px;
   margin-top: 18px;
   flex-wrap: wrap;
-}
-
-.print-preview {
-  margin-top: 25px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
-}
-
-.coffee-card {
-  background: #fff;
-  border: 1px solid #e3dfd5;
-  padding: 24px;
-  min-height: 340px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.card-brand {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.card-rule {
-  width: 35px;
-  height: 1px;
-  background: #a4a48f;
-  margin: 12px 0;
-}
-
-.card-origin {
-  color: #788066;
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-top: 8px;
-}
-
-.coffee-card h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 25px;
-  margin: 8px 0;
-}
-
-.card-process {
-  font-size: 11px;
-  color: #77766c;
-  margin: 0;
-}
-
-.card-notes {
-  font-size: 12px;
-  line-height: 1.6;
-  color: #66665d;
-  max-width: 250px;
-  margin: 12px auto 3px;
-}
-
-.card-qr {
-  width: 125px;
-  height: 125px;
-  margin: 10px auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-qr img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.card-scan {
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  margin: 3px 0;
-}
-
-.card-footer {
-  font-size: 10px;
-  color: #77766c;
-  letter-spacing: 1px;
-}
-
-footer {
-  text-align: center;
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: #929084;
-  margin-top: 40px;
-}
-
-@media (max-width: 600px) {
-  .app-shell {
-    width: calc(100% - 26px);
-    padding-top: 25px;
-  }
-
-  h1 {
-    font-size: 34px;
-  }
-
-  .coffee-row {
-    flex-wrap: wrap;
-  }
-
-  .coffee-info {
-    flex-basis: calc(100% - 45px);
-  }
-
-  .coffee-row .small-button {
-    margin-left: 30px;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .print-preview {
-    grid-template-columns: 1fr;
-  }
-
-  .toolbar {
-    align-items: flex-start;
-  }
-}
-
-
-@page {
-  size: A4 portrait;
-  margin: 10mm;
 }
 
 .copies-control {
@@ -459,184 +366,12 @@ footer {
   font: inherit;
 }
 
-.print-page {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(4, 67mm);
-  gap: 3mm;
-  margin-bottom: 20px;
-}
-
-.coffee-card {
-  background: #fff;
-  border: 1px solid #e3dfd5;
-  padding: 5mm;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
-  text-align: center;
-  overflow: hidden;
-}
-
-.card-brand {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.coffee-card h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 17px;
-  line-height: 1.15;
-  margin: 3px 0;
-}
-
-.card-origin {
-  color: #788066;
-  font-size: 9px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.card-tasting {
-  font-size: 9px;
-  line-height: 1.3;
-  color: #55564e;
-  margin: 3px 0;
-}
-
-.card-details {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px 7px;
-  text-align: left;
-  font-size: 8px;
-  line-height: 1.2;
-}
-
-.card-detail strong {
-  color: #55564e;
-}
-
-.card-detail span {
-  overflow-wrap: anywhere;
-}
-
-.card-qr {
-  width: 55px;
-  height: 55px;
-  margin: 2px auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-qr img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.card-scan {
-  font-size: 7px;
-  letter-spacing: 1px;
-  margin: 2px 0;
-}
-
-.card-footer {
-  font-size: 8px;
-  color: #77766c;
-  letter-spacing: 0.5px;
-}
-
-@media (max-width: 600px) {
-  .print-page {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, 67mm);
-    gap: 3mm;
-  }
-
-  .coffee-card {
-    padding: 3mm;
-  }
-
-  .card-details {
-    font-size: 7px;
-  }
-}
-
-@media print {
-  body {
-    background: white;
-  }
-
-  .app-shell {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .topbar,
-  .dashboard,
-  .toolbar,
-  .search-input,
-  .form-panel,
-  .coffee-list,
-  .inactive-section,
-  .print-panel > div:first-child,
-  .print-actions,
-  footer {
-    display: none !important;
-  }
-
-  .print-panel {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .print-preview {
-    display: block;
-    margin: 0;
-  }
-
-  .print-page {
-    width: 190mm;
-    height: 277mm;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 67mm);
-    gap: 3mm;
-    margin: 0;
-    break-after: page;
-    page-break-after: always;
-  }
-
-  .print-page:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
-
-  .coffee-card {
-    height: 67mm;
-    min-height: 0;
-    padding: 4mm;
-    border: 1px solid #ddd;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-}
-
-
-/* New two-column coffee card design */
-
 .print-preview {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
+  margin-top: 25px;
 }
 
 .print-page {
@@ -649,7 +384,16 @@ footer {
   margin: 0;
 }
 
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+/* =========================================================
+   7. Current coffee card design
+   ========================================================= */
 .coffee-card {
+  position: relative;
   min-width: 0;
   min-height: 0;
   height: auto;
@@ -782,15 +526,61 @@ footer {
   letter-spacing: 0.5px;
 }
 
-/* Keep the preview tidy on smaller screens */
+/* Artwork sits behind the card text and QR code. */
+.card-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
 
-@media screen and (max-width: 600px) {
-  .print-preview {
-    align-items: stretch;
+
+/* =========================================================
+   8. Mobile layout
+   ========================================================= */
+@media (max-width: 600px) {
+  .app-shell {
+    width: calc(100% - 26px);
+    padding-top: 25px;
+  }
+
+  h1 {
+    font-size: 34px;
+  }
+
+  .coffee-row {
+    flex-wrap: wrap;
+  }
+
+  .coffee-info {
+    flex-basis: calc(100% - 45px);
+  }
+
+  .coffee-row .small-button {
+    margin-left: 30px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    align-items: flex-start;
   }
 
   .print-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 3mm;
     width: 100%;
+  }
+
+  .print-preview {
+    align-items: stretch;
   }
 
   .coffee-card {
@@ -809,44 +599,19 @@ footer {
   .card-tasting {
     font-size: 6.5px;
   }
-}
 
-/* Printed A4 sheets */
-
-@media print {
-  .print-preview {
-    display: block;
-    margin: 0;
+  .login-panel {
+    padding: 28px 22px;
   }
 
-  .print-page {
-    width: 190mm;
-    height: 277mm;
-    aspect-ratio: auto;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, 1fr);
-    gap: 3mm;
-    margin: 0;
-    break-after: page;
-    page-break-after: always;
-  }
-
-  .print-page:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
-
-  .coffee-card {
-    height: auto;
-    min-height: 0;
-    padding: 4mm;
-    break-inside: avoid;
-    page-break-inside: avoid;
+  .staff-actions {
+    justify-content: flex-start;
   }
 }
 
-/* Firebase staff login */
-
+/* =========================================================
+   9. Staff login and messages
+   ========================================================= */
 .login-screen {
   min-height: 100vh;
   display: flex;
@@ -860,7 +625,7 @@ footer {
   width: 100%;
   max-width: 420px;
   padding: 40px;
-  background: #ffffff;
+  background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 }
@@ -900,36 +665,75 @@ footer {
   border-radius: 6px;
 }
 
-.staff-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.staff-email {
-  font-size: 13px;
-  color: #666;
-}
-
-@media (max-width: 600px) {
-  .login-panel {
-    padding: 28px 22px;
+/* =========================================================
+   10. A4 printing
+   ========================================================= */
+@media print {
+  body {
+    background: #fff;
   }
 
-  .staff-actions {
-    justify-content: flex-start;
+  .app-shell {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .topbar,
+  .dashboard,
+  .toolbar,
+  .search-input,
+  .form-panel,
+  .coffee-list,
+  .inactive-section,
+  .print-panel > div:first-child,
+  .print-actions,
+  footer {
+    display: none !important;
+  }
+
+  .print-panel {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .print-preview {
+    display: block;
+    margin: 0;
+  }
+
+  .print-page {
+    width: 190mm;
+    height: 277mm;
+    aspect-ratio: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 1fr);
+    gap: 3mm;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .coffee-card {
+    height: auto;
+    min-height: 0;
+    padding: 4mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 
-.card-artwork {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0.12;
-  pointer-events: none;
-  z-index: 0;
+/* Small footer at the bottom of the app screen. */
+footer {
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #929084;
+  margin-top: 40px;
 }
