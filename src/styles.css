@@ -185,6 +185,15 @@ h1 {
   color: #8a6253;
 }
 
+.delete-button {
+  color: #a33125;
+  background: #fcebea;
+}
+
+.delete-button:hover {
+  background: #f6d9d7;
+}
+
 .search-input,
 .form-panel input,
 .form-panel textarea {
