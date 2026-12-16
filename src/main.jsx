@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import QRCode from "qrcode";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { collection, onSnapshot, setDoc, doc } from "firebase/firestore";
+import { collection, onSnapshot, setDoc, doc, deleteDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import "./styles.css";
 import koffiechicksOverlay from "./koffiechicks-overlay.png";
@@ -281,6 +281,28 @@ const [form, setForm] = useState(emptyForm);
     } catch (error) {
       console.error("Update error:", error);
       alert("Could not update this coffee. Please try again.");
+    }
+  }
+
+  async function deleteCoffee(coffee) {
+    const confirmed = window.confirm(
+      `Permanently delete "${coffee.name}"? This cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteDoc(doc(db, "coffees", coffee.id));
+      setSelected((current) => current.filter((item) => item !== coffee.id));
+
+      if (editingId === coffee.id) {
+        setShowForm(false);
+        setForm(emptyForm);
+        setEditingId(null);
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      alert("Could not delete this coffee. Please try again.");
     }
   }
   function toggleSelected(id) {
@@ -571,6 +593,12 @@ const [form, setForm] = useState(emptyForm);
             >
               Deactivate
             </button>
+            <button
+              className="small-button delete-button"
+              onClick={() => deleteCoffee(coffee)}
+            >
+              Delete
+            </button>
           </div>
         ))}
       </section>
@@ -590,6 +618,12 @@ const [form, setForm] = useState(emptyForm);
                   onClick={() => toggleActive(coffee.id)}
                 >
                   Reactivate
+                </button>
+                <button
+                  className="small-button delete-button"
+                  onClick={() => deleteCoffee(coffee)}
+                >
+                  Delete
                 </button>
               </div>
             ))}
