@@ -220,8 +220,11 @@ const [form, setForm] = useState(emptyForm);
       if (sortOrder === "oldest") {
         return (a.createdAt || 0) - (b.createdAt || 0);
       }
-      // Most recent first. Older records without a date are placed last.
-      return (b.createdAt || 0) - (a.createdAt || 0);
+      // Most recently updated first, falling back to the original date added.
+      return (
+        (b.updatedAt || b.createdAt || 0) -
+        (a.updatedAt || a.createdAt || 0)
+      );
     });
   }, [coffees, sortOrder]);
 
@@ -267,16 +270,20 @@ const [form, setForm] = useState(emptyForm);
       return;
     }
 
+    const existingCoffee = editingId
+      ? coffees.find((item) => item.id === editingId)
+      : null;
+    const now = Date.now();
+
     const coffee = {
       ...form,
       productUrl: cleanUrl,
       id: editingId || crypto.randomUUID(),
-      createdAt: editingId
-        ? coffees.find((item) => item.id === editingId)?.createdAt || null
-        : Date.now(),
-      active: editingId
-        ? coffees.find((item) => item.id === editingId)?.active ?? true
-        : true,
+      // Keep the original date. Older records without one get a date now.
+      createdAt: existingCoffee?.createdAt ?? now,
+      // Every save records when the coffee was last changed.
+      updatedAt: now,
+      active: existingCoffee?.active ?? true,
     };
 
     try {
@@ -297,7 +304,12 @@ const [form, setForm] = useState(emptyForm);
     try {
       await setDoc(
         doc(db, "coffees", id),
-        { ...coffee, active: !coffee.active }
+        {
+          ...coffee,
+          active: !coffee.active,
+          createdAt: coffee.createdAt ?? Date.now(),
+          updatedAt: Date.now(),
+        }
       );
 
       setSelected((current) => current.filter((item) => item !== id));
