@@ -203,16 +203,35 @@ const [form, setForm] = useState(emptyForm);
     await signOut(auth);
   }
 
+  const sortedActiveCoffees = useMemo(() => {
+    const active = coffees.filter((coffee) => coffee.active);
+    return [...active].sort((a, b) => {
+      if (sortOrder === "az") {
+        return (a.name || "").localeCompare(b.name || "", undefined, {
+          sensitivity: "base",
+        });
+      }
+      if (sortOrder === "za") {
+        return (b.name || "").localeCompare(a.name || "", undefined, {
+          sensitivity: "base",
+        });
+      }
+      if (sortOrder === "oldest") {
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      }
+      // Most recent first. Older records without a date are placed last.
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  }, [coffees, sortOrder]);
+
   const activeCoffees = useMemo(
     () =>
-      coffees.filter(
-        (coffee) =>
-          coffee.active &&
-          `${coffee.name} ${coffee.origin}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
+      sortedActiveCoffees.filter((coffee) =>
+        `${coffee.name} ${coffee.origin}`
+          .toLowerCase()
+          .includes(search.toLowerCase())
       ),
-    [coffees, search]
+    [sortedActiveCoffees, search]
   );
 
   function startNewCoffee() {
@@ -251,6 +270,9 @@ const [form, setForm] = useState(emptyForm);
       ...form,
       productUrl: cleanUrl,
       id: editingId || crypto.randomUUID(),
+      createdAt: editingId
+        ? coffees.find((item) => item.id === editingId)?.createdAt || null
+        : Date.now(),
       active: editingId
         ? coffees.find((item) => item.id === editingId)?.active ?? true
         : true,
@@ -313,8 +335,8 @@ const [form, setForm] = useState(emptyForm);
     );
   }
 
-  const selectedCoffees = coffees.filter(
-    (coffee) => selected.includes(coffee.id) && coffee.active
+  const selectedCoffees = sortedActiveCoffees.filter((coffee) =>
+    selected.includes(coffee.id)
   );
 
   const cardsToPrint = selectedCoffees.flatMap((coffee) =>
@@ -437,6 +459,19 @@ const [form, setForm] = useState(emptyForm);
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
+
+      <label className="sort-control">
+        Sort by:
+        <select
+          value={sortOrder}
+          onChange={(event) => setSortOrder(event.target.value)}
+        >
+          <option value="recent">Most recent</option>
+          <option value="oldest">Oldest first</option>
+          <option value="az">A–Z</option>
+          <option value="za">Z–A</option>
+        </select>
+      </label>
 
       {showForm && (
         <section className="form-panel">
@@ -642,7 +677,7 @@ const [form, setForm] = useState(emptyForm);
         <div className="print-actions">
           <button
             className="secondary-button"
-            onClick={() => setSelected(activeCoffees.map((coffee) => coffee.id))}
+            onClick={() => setSelected(sortedActiveCoffees.map((coffee) => coffee.id))}
           >
             Select all active
           </button>
