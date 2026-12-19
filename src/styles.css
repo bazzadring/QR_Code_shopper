@@ -746,3 +746,23 @@ footer {
   color: #929084;
   margin-top: 40px;
 }
+
+/* Coffee list sorting */
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -5px 0 18px;
+  color: #77766c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sort-control select {
+  border: 1px solid #dedbd1;
+  background: #fff;
+  border-radius: 5px;
+  padding: 9px 12px;
+  color: #42463b;
+  font: inherit;
+}
